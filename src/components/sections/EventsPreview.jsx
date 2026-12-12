@@ -12,6 +12,7 @@ function pickPreview(events, t, pick) {
     .slice(0, 2)
     .map((e) => ({
       title: pick(e, 'title'),
+      image: e.imageUrl,
       // ⁦…⁩ isolates the date as LTR so it never reorders inside Arabic text
       description: `[${e.when} // ⁦${e.date}⁩] ${pick(e, 'description')}`,
       link: '/events',

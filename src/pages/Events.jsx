@@ -36,6 +36,15 @@ function EventCard({ event, number }) {
           {t(`events.statuses.${event.status}`)}
         </span>
       </div>
+      {event.imageUrl && (
+        <img
+          src={event.imageUrl}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className={`w-full aspect-video object-cover mb-4 border border-line ${past ? 'opacity-70' : ''}`}
+        />
+      )}
       <h3 className={`font-display text-[24px] mb-2 ${past ? 'text-fg' : 'text-primary'} tracking-wider`}>{pick(event, 'title')}</h3>
       <p className="font-mono text-[13px] text-body leading-[170%] mb-4 min-h-[60px]">{pick(event, 'description')}</p>
       <div className="flex justify-between items-center font-mono text-[13px] text-accent border-t border-accent/20 pt-3">
