@@ -1,7 +1,7 @@
 # IES JUST — Sanity Studio
 
-The editing app where chapter members add, change and remove **events** and the
-**home page stats**. What they publish shows on the website within a minute or
+The editing app where chapter members add, change and remove **events**,
+**research & articles** and the **home page stats**. What they publish shows on the website within a minute or
 so, with no code change and no Netlify deploy (so it costs no Netlify credits).
 The team page is not here: it still comes from the team Google Sheet.
 
@@ -61,6 +61,26 @@ else the built-in lists in `src/data/`. To switch Sanity off, remove
   Arabic versions if you have them, then **Publish**. Upcoming / Active / Past is
   worked out from the dates, so there's nothing to update when an event ends.
   To remove an event, open it and choose **Delete**.
+- **Research & articles**: click **+** and fill in:
+  - **Title**, then press **Generate** next to **Web address**. That makes the
+    article's link, `/publications/<web address>`, which you can share once it's
+    published. Changing it later breaks links people already shared.
+  - **Type** (Research or Article), **Written in** (English or Arabic, so Arabic
+    reads right to left), **Authors** (one name per entry), **Date** and a short
+    **Summary**.
+  - **Cover image** (optional): shown on the list and at the top of the article,
+    cut to a wide 16:9 shape.
+  - **Text**: copy the article from Word, Google Docs or a web page and paste it
+    in. Headings, bold and italic, lists, links and quotes come along. Pictures
+    don't (they live in the original file), so add each one with the **+** button
+    in the text's toolbar, with a short description and an optional caption. Use
+    **+ → Code** for code, so its spacing stays exact.
+  - **PDF** (optional): the full paper; visitors get an **Open PDF** button. For a
+    paper you only have as a PDF, the Text can stay empty.
+  - **Link to the paper elsewhere** (optional): its IEEE Xplore or DOI page.
+
+  Then **Publish**. To take one down, open it and choose **Unpublish** (keeps it
+  in the Studio) or **Delete**.
 - **Home stats**: change a number and **Publish**. An empty box keeps the number
   built into the site.
 - Nothing shows on the website until you press **Publish**.

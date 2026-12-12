@@ -8,6 +8,7 @@ const navLinks = [
   { key: 'home', href: '/' },
   { key: 'about', href: '/about' },
   { key: 'events', href: '/events' },
+  { key: 'publications', href: '/publications' },
   { key: 'team', href: '/team' },
 ];
 
@@ -18,6 +19,8 @@ export default function Navbar() {
   const { pathname: rawPath } = useLocation();
   /* "/about/" should light up the About link too */
   const pathname = rawPath.length > 1 ? rawPath.replace(/\/+$/, '') : rawPath;
+  /* "/publications/some-article" still lights up Publications */
+  const isActive = (href) => pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
   const { t, toggleLang } = useI18n();
   /* The class is put on <html> by the inline script in index.html before first paint, so read it back from there */
   const [isLightMode, setIsLightMode] = useState(() => document.documentElement.classList.contains('light-mode'));
@@ -210,12 +213,12 @@ export default function Navbar() {
               key={link.href}
               to={link.href}
               className={
-                pathname === link.href
+                isActive(link.href)
                   ? "text-primary border-b-2 border-primary pb-1"
                   : "text-body hover:text-primary transition-colors duration-200"
               }
             >
-              {pathname === link.href ? '> ' : ''}{t(`nav.${link.key}`)}
+              {isActive(link.href) ? '> ' : ''}{t(`nav.${link.key}`)}
             </Link>
           ))}
         </div>
@@ -287,12 +290,12 @@ export default function Navbar() {
                 to={link.href}
                 onClick={() => setMobileOpen(false)}
                 className={
-                  pathname === link.href
+                  isActive(link.href)
                     ? "text-primary border-s-2 border-primary ps-3 py-1"
                     : "text-body hover:text-primary transition-colors ps-3 py-1 border-s-2 border-transparent"
                 }
               >
-                {pathname === link.href ? '> ' : ''}{t(`nav.${link.key}`)}
+                {isActive(link.href) ? '> ' : ''}{t(`nav.${link.key}`)}
               </Link>
             ))}
           </div>

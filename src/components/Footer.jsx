@@ -17,6 +17,7 @@ export default function Footer() {
           <Link to="/" className="inline-flex items-center min-h-11 md:min-h-0 hover:text-primary transition">{t('footer.home')}</Link>
           <Link to="/about" className="inline-flex items-center min-h-11 md:min-h-0 hover:text-primary transition">{t('footer.about')}</Link>
           <Link to="/events" className="inline-flex items-center min-h-11 md:min-h-0 hover:text-primary transition">{t('footer.events')}</Link>
+          <Link to="/publications" className="inline-flex items-center min-h-11 md:min-h-0 hover:text-primary transition">{t('footer.publications')}</Link>
           <Link to="/team" className="inline-flex items-center min-h-11 md:min-h-0 hover:text-primary transition">{t('footer.team')}</Link>
         </div>
 
