@@ -178,7 +178,9 @@ const BODY_IMAGE_WIDTH = 1400;
 export function safeHref(href) {
   if (typeof href !== 'string') return undefined;
   const value = href.trim();
-  if (value.startsWith('/') && !value.startsWith('//')) return value;
+  /* A path on this site; "//x" and "/\\x" would be read as another site's address, and so would a tab or newline after "/" */
+  if (/^\/(?![/\\\s])/.test(value) || value === '/') return value;
+  if (value.startsWith('/')) return undefined;
   try {
     const url = new URL(value);
     return ['http:', 'https:', 'mailto:'].includes(url.protocol) ? url.href : undefined;

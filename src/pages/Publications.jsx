@@ -72,7 +72,11 @@ export default function PublicationsPage() {
   } else if (failed && articles.length === 0) {
     content = <p className="font-mono text-[13px] text-err text-center py-16">{t('publications.failed')}</p>;
   } else if (shown.length === 0) {
-    content = <p className="font-mono text-[13px] text-body text-center py-16">{t('publications.empty')}</p>;
+    content = (
+      <p className="font-mono text-[13px] text-body text-center py-16">
+        {t(articles.length ? 'publications.noMatches' : 'publications.empty')}
+      </p>
+    );
   } else {
     content = (
       <div className="grid gap-6 md:grid-cols-2">

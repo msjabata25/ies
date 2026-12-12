@@ -41,7 +41,7 @@ src/
   lib/useEvents.js      hook for events (Sanity, cache, fallback)
   lib/useStats.js       hook for home stats (Sanity, cache, fallback)
   lib/useArticles.js    hooks for the publications list and one article
-  lib/liveContent.js    shared cache-and-fallback logic behind both hooks
+  lib/liveContent.js    shared cache-and-fallback logic behind the Sanity content hooks
 studio/                 Sanity Studio, the editing app for events, articles and stats
 ```
 
@@ -74,7 +74,8 @@ The connection is the `VITE_SANITY_PROJECT_ID` environment variable (plus
 uses `src/data/events.js` and `src/data/stats.js`, so edit those files instead,
 and /publications says nothing is published yet.
 If Sanity can't be loaded, the site shows the last copy the visitor's browser
-saw, or else those files.
+saw, or else those files. Research & articles have no built-in copy, so with
+nothing cached /publications says the archive couldn't be reached.
 
 ## Adding a page
 
