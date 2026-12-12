@@ -28,10 +28,11 @@ function ShareButton({ title }) {
     if (navigator.share) {
       try {
         await navigator.share({ title, url });
-      } catch {
-        /* closed the share sheet */
+        return;
+      } catch (err) {
+        /* closed the share sheet; any other failure falls through to copying the link */
+        if (err?.name === 'AbortError') return;
       }
-      return;
     }
     try {
       await navigator.clipboard.writeText(url);

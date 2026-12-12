@@ -14,6 +14,19 @@ import { defineArrayMember, defineField, defineType } from 'sanity';
 
 const LINK_SCHEMES = ['http', 'https', 'mailto'];
 
+/* A page of this site, like /events. "//x" or "/\\x" would be read as another site's address, as on the website. */
+const SITE_PATH = /^\/(?![/\\\s])/;
+
+const hasText = (value) => typeof value === 'string' && value.trim() !== '';
+
+/** Whether a body entry would show anything on the website. */
+function showsSomething(item) {
+  if (item?._type === 'block') return (item.children ?? []).some((c) => hasText(c?.text));
+  if (item?._type === 'image') return Boolean(item.asset);
+  if (item?._type === 'code') return hasText(item.code);
+  return false;
+}
+
 /** A code snippet, kept as plain text so the website can show it exactly as written. */
 export const codeBlock = defineType({
   name: 'code',
@@ -99,7 +112,12 @@ export const article = defineType({
       name: 'authors',
       title: 'Authors',
       type: 'array',
-      of: [defineArrayMember({ type: 'string' })],
+      of: [
+        defineArrayMember({
+          type: 'string',
+          validation: (rule) => rule.custom((name) => (hasText(name) ? true : 'Write a name, or remove this empty entry')),
+        }),
+      ],
       description: 'One name per entry, in the order they should appear.',
       validation: (rule) => rule.required().min(1),
     }),
@@ -162,7 +180,16 @@ export const article = defineType({
                     name: 'href',
                     title: 'Address',
                     type: 'url',
-                    validation: (rule) => rule.required().uri({ scheme: LINK_SCHEMES }),
+                    description: 'A web address, an email (mailto:name@example.com), or a page of this site such as /events.',
+                    validation: (rule) =>
+                      rule
+                        .required()
+                        .uri({ scheme: LINK_SCHEMES, allowRelative: true })
+                        .custom((href) =>
+                          !href || /^[a-z][a-z0-9+.-]*:/i.test(href) || href === '/' || SITE_PATH.test(href)
+                            ? true
+                            : 'Links to this site start with one /, for example /events'
+                        ),
                   }),
                 ],
               }),
@@ -191,7 +218,7 @@ export const article = defineType({
       ],
       validation: (rule) =>
         rule.custom((body, { document }) =>
-          (Array.isArray(body) && body.length > 0) || document?.pdf?.asset || document?.externalUrl
+          (Array.isArray(body) && body.some(showsSomething)) || document?.pdf?.asset || hasText(document?.externalUrl)
             ? true
             : 'Paste the text, or add a PDF or a link below'
         ),
