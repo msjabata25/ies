@@ -188,7 +188,7 @@ export const article = defineType({
                         .custom((href) =>
                           !href || /^[a-z][a-z0-9+.-]*:/i.test(href) || href === '/' || SITE_PATH.test(href)
                             ? true
-                            : 'Links to this site start with one /, for example /events'
+                            : 'Other sites need https:// (or mailto:). Pages of this site start with one /, for example /events'
                         ),
                   }),
                 ],
