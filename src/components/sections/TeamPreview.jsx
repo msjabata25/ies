@@ -11,7 +11,7 @@ function leadersOf(team) {
 
 export default function TeamPreview() {
   const { t, pick } = useI18n();
-  const { members } = useTeam();
+  const { members, status } = useTeam();
   const items = leadersOf(members).map((m) => ({
     id: m.id,
     name: pick(m, 'name'),
@@ -31,8 +31,12 @@ export default function TeamPreview() {
       </div>
 
       {/* min height keeps the button from jumping while the team loads */}
-      <div className="flex justify-center mb-12 min-h-14">
-        <AnimatedTooltip items={items} />
+      <div className="flex justify-center items-center mb-12 min-h-14">
+        {status === 'loading' ? (
+          <p role="status" className="font-mono text-[14px] text-muted animate-pulse">{t('team.loading')}</p>
+        ) : (
+          <AnimatedTooltip items={items} />
+        )}
       </div>
 
       <div className="text-center">

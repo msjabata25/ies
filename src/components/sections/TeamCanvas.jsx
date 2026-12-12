@@ -13,14 +13,21 @@ const COMMITTEE_COLORS = {
   Media: 'var(--color-media)',
   Web: 'var(--color-web)',
 };
-/* Committees added in the sheet take these in turn, so each still gets its own colour */
-const EXTRA_COLORS = ['var(--color-warn)', 'var(--color-ok)', 'var(--color-err)', 'var(--color-idle)'];
+/*
+ * Committees added in the sheet take these in turn: their own tokens, not the status colours,
+ * so a committee never reads as an error or a state. Past the fourth, the colours repeat
+ * at a lighter tint so neighbours still differ.
+ */
+const EXTRA_COLORS = ['var(--color-committee-5)', 'var(--color-committee-6)', 'var(--color-committee-7)', 'var(--color-committee-8)'];
 
 function committeeColor(committee, committees = []) {
   if (COMMITTEE_COLORS[committee]) return COMMITTEE_COLORS[committee];
   const extras = committees.filter((c) => !COMMITTEE_COLORS[c.id]);
   const i = extras.findIndex((c) => c.id === committee);
-  return i >= 0 ? EXTRA_COLORS[i % EXTRA_COLORS.length] : 'var(--color-primary)';
+  if (i < 0) return 'var(--color-primary)';
+  const base = EXTRA_COLORS[i % EXTRA_COLORS.length];
+  const round = Math.floor(i / EXTRA_COLORS.length);
+  return round === 0 ? base : `color-mix(in oklab, ${base} ${Math.max(40, 100 - round * 30)}%, var(--color-fg))`;
 }
 
 /* Label for a committee: the sheet's own label, then the i18n string, then the id itself. */

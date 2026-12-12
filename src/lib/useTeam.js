@@ -46,8 +46,10 @@ function loadOnce() {
   if (!pending) {
     pending = fetchTeamFromSheet()
       .then(({ members, committees }) => {
-        writeCache(members, committees);
-        return finish(members, committees.length ? committees : bundledCommittees, 'sheet');
+        /* resolve the list once, so a cached visit shows the same order and labels */
+        const list = committees.length ? committees : bundledCommittees;
+        writeCache(members, list);
+        return finish(members, list, 'sheet');
       })
       .catch((err) => {
         console.warn('[team] Google Sheet not loaded, using fallback:', err.message);

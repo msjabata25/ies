@@ -48,14 +48,20 @@ export function parseCsv(text) {
 
 /**
  * Turns parsed rows into objects keyed by a simplified header: lower case,
- * letters and digits only, so "Name (Arabic)" becomes "namearabic" and
- * "Show on site" becomes "showonsite". Cells are trimmed.
+ * letters and digits only (any script), so "Name (Arabic)" becomes
+ * "namearabic" and "Show on site" becomes "showonsite". A header in Arabic
+ * stays Arabic, so it can't collide with an English one. If two headers still
+ * simplify to the same key, the first column keeps it. Cells are trimmed.
  */
 export function rowsToRecords(rows) {
   if (!rows.length) return { headers: [], records: [] };
-  const headers = rows[0].map((h) => h.toLowerCase().replace(/[^a-z0-9]/g, ''));
+  const headers = rows[0].map((h) => h.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''));
+  const firstIndex = new Map();
+  headers.forEach((h, i) => {
+    if (h && !firstIndex.has(h)) firstIndex.set(h, i);
+  });
   const records = rows.slice(1).map((r) =>
-    Object.fromEntries(headers.map((h, i) => [h, (r[i] ?? '').trim()])),
+    Object.fromEntries([...firstIndex].map(([h, i]) => [h, (r[i] ?? '').trim()])),
   );
   return { headers, records };
 }

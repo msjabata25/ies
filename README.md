@@ -32,7 +32,8 @@ src/
     events.js           event list — edit this to add/change events
     team.js             built-in team list (fallback when the team sheet isn't connected)
   lib/utils.js          cn() helper for merging Tailwind classes
-  lib/teamSheet.js      reads the team from the members Google Sheet
+  lib/csv.js            small CSV parser for the Google Sheet tabs
+  lib/teamSheet.js      reads the team (members and committees) from the Google Sheet
   lib/useTeam.js        hook every team component uses (sheet, cache, fallback)
 ```
 

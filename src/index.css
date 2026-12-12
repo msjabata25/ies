@@ -27,6 +27,10 @@
   --color-err: #f87171;       /* error text */
   --color-media: #10b981;     /* committee data colours (Board = primary, Scientific = accent) */
   --color-web: #8b5cf6;
+  --color-committee-5: #f472b6; /* committees added in the members sheet, in turn */
+  --color-committee-6: #22d3ee;
+  --color-committee-7: #a3e635;
+  --color-committee-8: #d6a87c;
   --color-led-ok: #22c55e;    /* LED fills */
   --color-led-warn: #eab308;
   --color-led-idle: #6b7280;
@@ -87,6 +91,10 @@ html.light-mode:not(.crt) {
   --color-err: #b01919;
   --color-media: #047857;
   --color-web: #6d28d9;
+  --color-committee-5: #be185d;
+  --color-committee-6: #0e7490;
+  --color-committee-7: #4d7c0f;
+  --color-committee-8: #8a5a2b;
   --color-led-ok: #16a34a;
   --color-led-warn: #ca8a04;
   --color-led-idle: #8b93a1;
