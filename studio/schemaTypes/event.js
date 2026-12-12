@@ -73,7 +73,8 @@ export const event = defineType({
       name: 'image',
       title: 'Image',
       type: 'image',
-      description: 'Optional. Shown at the top of the event card, cropped to a wide 16:9 shape, so a landscape photo works best.',
+      description: 'Optional. Shown at the top of the event card, cropped to a wide 16:9 shape, so a landscape photo works best. Use the crop tool to pick the part that matters.',
+      options: { hotspot: true },
     }),
   ],
   orderings: [
