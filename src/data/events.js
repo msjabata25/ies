@@ -1,4 +1,10 @@
 /**
+ * Built-in event list. When a Sanity project is connected (see
+ * src/lib/sanity.js), the site reads events from Sanity in the browser instead
+ * and only falls back to this list if Sanity can't be reached and nothing was
+ * cached from an earlier visit. Read events through useEvents()
+ * (src/lib/useEvents.js), never by importing this file directly.
+ *
  * Each event looks like:
  * {
  *   id: string,           // unique, e.g. 'ev-001'
@@ -123,11 +129,19 @@ const statusOrder = { Active: 0, Upcoming: 1, Past: 2 };
 
 /**
  * Every event with its status filled in: happening now first, then upcoming
- * (soonest first), then past (most recent first).
+ * (soonest first), then past (most recent first). Used for the built-in list
+ * and for events loaded from Sanity alike.
  */
-export const events = eventList
-  .map((event) => ({ ...event, status: eventStatus(event) }))
-  .sort((a, b) =>
-    statusOrder[a.status] - statusOrder[b.status] ||
-    (a.status === 'Past' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date))
-  );
+export function prepareEvents(list) {
+  return list
+    .map((event) => ({ ...event, status: eventStatus(event) }))
+    .sort((a, b) =>
+      statusOrder[a.status] - statusOrder[b.status] ||
+      (a.status === 'Past' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date))
+    );
+}
+
+/** The event types the Events page filters by; Sanity's schema offers the same list. */
+export const EVENT_TYPES = ['Workshop', 'Seminar', 'Hackathon', 'Expo'];
+
+export const bundledEvents = eventList;

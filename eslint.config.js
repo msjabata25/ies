@@ -5,7 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import { defineConfig, globalIgnores } from 'eslint/config';
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(['dist', 'studio/dist', 'studio/node_modules', 'studio/.sanity']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [
@@ -24,5 +24,10 @@ export default defineConfig([
     rules: {
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
     },
+  },
+  {
+    // Sanity Studio config runs in Node during `sanity build/deploy`
+    files: ['studio/**/*.js'],
+    languageOptions: { globals: { ...globals.browser, ...globals.node } },
   },
 ]);

@@ -1,19 +1,13 @@
 import Button from '@/components/ui/Button';
 import { HoverEffect } from '@/components/ui/card-hover-effect';
-import { events } from '@/data/events';
+import { useEvents } from '@/lib/useEvents';
 import { useI18n } from '@/i18n/context';
 
-/* Local date as 'YYYY-MM-DD', comparable with event dates as plain strings. */
-function today() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
 /* The two most relevant events: soonest upcoming first, topped up with the latest past ones. */
-function pickPreview(t, pick) {
-  const now = today();
-  const upcoming = events.filter((e) => e.date >= now).sort((a, b) => a.date.localeCompare(b.date));
-  const past = events.filter((e) => e.date < now).sort((a, b) => b.date.localeCompare(a.date));
+function pickPreview(events, t, pick) {
+  // status comes from the dates (see src/data/events.js), so a multi-day event still running isn't past
+  const upcoming = events.filter((e) => e.status !== 'Past').sort((a, b) => a.date.localeCompare(b.date));
+  const past = events.filter((e) => e.status === 'Past').sort((a, b) => b.date.localeCompare(a.date));
   return [...upcoming.map((e) => ({ ...e, when: t('eventsPreview.next') })), ...past.map((e) => ({ ...e, when: t('eventsPreview.logged') }))]
     .slice(0, 2)
     .map((e) => ({
@@ -26,7 +20,8 @@ function pickPreview(t, pick) {
 
 export default function EventsPreview() {
   const { t, pick } = useI18n();
-  const previewEvents = pickPreview(t, pick);
+  const { events, status } = useEvents();
+  const previewEvents = pickPreview(events, t, pick);
 
   return (
     <section className="w-full px-4 md:px-14 max-w-7xl mx-auto py-20 overflow-hidden">
@@ -39,7 +34,11 @@ export default function EventsPreview() {
       </div>
 
       <div className="relative">
-        <HoverEffect items={previewEvents} />
+        {status === 'loading' ? (
+          <p role="status" className="font-mono text-[14px] text-muted animate-pulse py-10">{t('events.loading')}</p>
+        ) : (
+          <HoverEffect items={previewEvents} />
+        )}
 
         <div className="relative -mt-8 pointer-events-none">
           <div className="absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-transparent via-surface/60 to-surface z-10"></div>

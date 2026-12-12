@@ -29,12 +29,18 @@ src/
     sections/           big page sections (Hero, Join, TeamCanvas, ...)
     ui/                 small reusable animated components
   data/
-    events.js           event list — edit this to add/change events
+    events.js           built-in event list (used when Sanity isn't connected)
+    stats.js            built-in home-page stats (same)
     team.js             built-in team list (fallback when the team sheet isn't connected)
   lib/utils.js          cn() helper for merging Tailwind classes
   lib/csv.js            small CSV parser for the Google Sheet tabs
   lib/teamSheet.js      reads the team (members and committees) from the Google Sheet
   lib/useTeam.js        hook every team component uses (sheet, cache, fallback)
+  lib/sanity.js         reads events and home stats from Sanity
+  lib/useEvents.js      hook for events (Sanity, cache, fallback)
+  lib/useStats.js       hook for home stats (Sanity, cache, fallback)
+  lib/liveContent.js    shared cache-and-fallback logic behind both hooks
+studio/                 Sanity Studio, the editing app for events and stats
 ```
 
 Imports can use `@/` as a shortcut for `src/` (e.g. `import { cn } from '@/lib/utils'`).
@@ -53,6 +59,19 @@ off and use `src/data/team.js`.
 
 If the sheet can't be loaded, the site shows the last copy the visitor's browser
 saw, or else `src/data/team.js`.
+
+## Updating events and home stats
+
+When a Sanity project is connected, chapter members edit events and the home
+page stats in Sanity Studio, and published changes show up on the site within a
+minute or so without a deploy. `studio/README.md` has the one-time setup and a
+short guide for editors.
+
+The connection is the `VITE_SANITY_PROJECT_ID` environment variable (plus
+`VITE_SANITY_DATASET` if the dataset isn't `production`). Without it the site
+uses `src/data/events.js` and `src/data/stats.js`, so edit those files instead.
+If Sanity can't be loaded, the site shows the last copy the visitor's browser
+saw, or else those files.
 
 ## Adding a page
 

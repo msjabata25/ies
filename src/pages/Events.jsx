@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
-import { events } from '@/data/events';
+import { EVENT_TYPES, useEvents } from '@/lib/useEvents';
 import ParticleText from '@/components/sections/ParticleText';
 import { CardSpotlight } from '@/components/ui/card-spotlight';
 import { useI18n } from '@/i18n/context';
@@ -14,12 +14,9 @@ function getStatusColor(status) {
 }
 
 const STATUS_FILTERS = ['All', 'Upcoming', 'Active', 'Past'];
-const TYPE_FILTERS = ['All', 'Workshop', 'Seminar', 'Hackathon', 'Expo'];
+const TYPE_FILTERS = ['All', ...EVENT_TYPES];
 
-/* Card number = position in the full list, so it never changes with the filters */
-const EVENT_NUMBER = new Map(events.map((e, i) => [e.id, i + 1]));
-
-function EventCard({ event }) {
+function EventCard({ event, number }) {
   const { t, pick } = useI18n();
   const past = event.status === 'Past';
   return (
@@ -33,7 +30,7 @@ function EventCard({ event }) {
     >
       <div className="flex items-start justify-between mb-4">
         <span className={`font-display text-[48px] leading-none ${past ? 'text-faint' : 'text-primary/40'}`}>
-          {String(EVENT_NUMBER.get(event.id)).padStart(2, '0')}
+          {String(number).padStart(2, '0')}
         </span>
         <span className={`font-mono text-[13px] ${getStatusColor(event.status)} border border-current px-2 py-1`}>
           {t(`events.statuses.${event.status}`)}
@@ -54,6 +51,10 @@ export default function EventsPage() {
   const [typeFilter, setTypeFilter] = useState('All');
   const [menuOpen, setMenuOpen] = useState(false);
   const { t } = useI18n();
+  const { events, status } = useEvents();
+
+  /* Card number = position in the full list, so it never changes with the filters */
+  const eventNumber = useMemo(() => new Map(events.map((e, i) => [e.id, i + 1])), [events]);
 
   const filteredEvents = useMemo(() => {
     return events.filter((event) => {
@@ -61,7 +62,7 @@ export default function EventsPage() {
       if (typeFilter !== 'All' && event.type !== typeFilter) return false;
       return true;
     });
-  }, [statusFilter, typeFilter]);
+  }, [events, statusFilter, typeFilter]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -142,13 +143,17 @@ export default function EventsPage() {
 
             {/* Cards */}
             <div className="space-y-6">
-              {filteredEvents.length === 0 ? (
+              {status === 'loading' ? (
+                <p role="status" className="font-mono text-[13px] text-muted text-center py-12 animate-pulse">
+                  {t('events.loading')}
+                </p>
+              ) : filteredEvents.length === 0 ? (
                 <p className="font-mono text-[13px] text-body text-center py-12">
                   {t('events.empty')}
                 </p>
               ) : (
                 filteredEvents.map((event) => (
-                  <EventCard key={event.id} event={event} />
+                  <EventCard key={event.id} event={event} number={eventNumber.get(event.id)} />
                 ))
               )}
             </div>
