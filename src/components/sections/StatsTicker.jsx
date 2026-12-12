@@ -1,18 +1,13 @@
 import { Marquee } from '@/components/ui/marquee';
 import { NumberTicker } from '@/components/ui/number-ticker';
 import { useI18n } from '@/i18n/context';
-
-const stats = [
-  { key: 'members', value: 28 },
-  { key: 'events', value: 12 },
-  { key: 'workshops', value: 5 },
-  { key: 'projects', value: 8 },
-  { key: 'hackathonHours', value: 96 },
-  { key: 'speakers', value: 15 },
-];
+import { STAT_KEYS } from '@/data/stats';
+import { useStats } from '@/lib/useStats';
 
 export default function StatsTicker() {
   const { t, dir } = useI18n();
+  const { stats: values, status } = useStats();
+  const stats = STAT_KEYS.map((key) => ({ key, value: values[key] }));
 
   return (
     <section className="py-12 border-y border-accent/20 overflow-hidden">
@@ -24,7 +19,11 @@ export default function StatsTicker() {
               <span className="text-accent">[</span>
               <span className="whitespace-nowrap">{t(`stats.${stat.key}`)}: </span>
               {/* copies after the first slide in already on screen, so they show the final number instead of counting from 0 */}
-              <NumberTicker value={stat.value} instant={copy > 0} className="text-primary font-bold text-[14px]" />
+              {status === 'loading' ? (
+                <span className="text-primary/50 font-bold">--</span>
+              ) : (
+                <NumberTicker value={stat.value} instant={copy > 0} className="text-primary font-bold text-[14px]" />
+              )}
               <span className="text-accent">]</span>
               <span className="text-faint mx-2">//</span>
             </div>

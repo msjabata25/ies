@@ -125,6 +125,7 @@ export default {
     particle: 'EVENTS_TERMINAL',
     statusLabel: 'STATUS:',
     empty: '> no matching events found_',
+    loading: '> loading event log_',
     types: { All: 'ALL', Workshop: 'WORKSHOP', Seminar: 'SEMINAR', Hackathon: 'HACKATHON', Expo: 'EXPO' },
     statuses: { All: 'ALL', Upcoming: 'UPCOMING', Active: 'ACTIVE', Past: 'PAST' },
     typeNames: { Workshop: 'Workshop', Seminar: 'Seminar', Hackathon: 'Hackathon', Expo: 'Expo' },

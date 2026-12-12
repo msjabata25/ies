@@ -122,6 +122,7 @@ export default {
     particle: 'الفعاليات',
     statusLabel: 'الحالة:',
     empty: '> ما في فعاليات بهالفلتر_',
+    loading: '> عم نحمّل الفعاليات_',
     types: { All: 'الكل', Workshop: 'ورش', Seminar: 'ندوات', Hackathon: 'هاكاثونات', Expo: 'معارض' },
     statuses: { All: 'الكل', Upcoming: 'جاي', Active: 'شغّال هسا', Past: 'خلص' },
     typeNames: { Workshop: 'ورشة', Seminar: 'ندوة', Hackathon: 'هاكاثون', Expo: 'معرض' },
