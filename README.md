@@ -30,11 +30,29 @@ src/
     ui/                 small reusable animated components
   data/
     events.js           event list — edit this to add/change events
-    team.js             team members — edit this to update the team
+    team.js             built-in team list (fallback when the team sheet isn't connected)
   lib/utils.js          cn() helper for merging Tailwind classes
+  lib/csv.js            small CSV parser for the Google Sheet tabs
+  lib/teamSheet.js      reads the team (members and committees) from the Google Sheet
+  lib/useTeam.js        hook every team component uses (sheet, cache, fallback)
 ```
 
 Imports can use `@/` as a shortcut for `src/` (e.g. `import { cn } from '@/lib/utils'`).
+
+## Updating the team
+
+The team page reads members and committees from a Google Sheet in the browser, so
+changes there show up within a few minutes without a deploy. The sheet's
+"How to edit" tab explains it for editors.
+
+The sheet's Members and Committees tabs are published to the web as CSV, and
+their links are set in `src/lib/teamSheet.js`. To point a build at another
+sheet, set `VITE_TEAM_MEMBERS_CSV` and `VITE_TEAM_COMMITTEES_CSV` (in Netlify or
+`.env.local`); set `VITE_TEAM_MEMBERS_CSV` to an empty value to turn the sheet
+off and use `src/data/team.js`.
+
+If the sheet can't be loaded, the site shows the last copy the visitor's browser
+saw, or else `src/data/team.js`.
 
 ## Adding a page
 

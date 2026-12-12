@@ -41,8 +41,11 @@ export function applyLanguage(lang) {
   document.title = titleFor(lang, window.location.pathname);
 }
 
+/* Own keys only, so a key built from sheet data (a committee called "constructor") finds nothing */
 function lookup(dict, key) {
-  return key.split('.').reduce((node, part) => (node == null ? undefined : node[part]), dict);
+  return key
+    .split('.')
+    .reduce((node, part) => (node != null && typeof node === 'object' && Object.hasOwn(node, part) ? node[part] : undefined), dict);
 }
 
 export function makeI18n(lang, setLang) {

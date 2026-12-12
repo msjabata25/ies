@@ -130,8 +130,11 @@ export default {
 
   team: {
     title: 'دليل الفريق',
-    count: '> {count} عضو مسجّلين بـ 4 لجان',
+    count: ({ count, committees }) =>
+      `> ${count} عضو مسجّلين بـ ${committees === 1 ? 'لجنة وحدة' : committees === 2 ? 'لجنتين' : committees <= 10 ? `${committees} لجان` : `${committees} لجنة`}`,
     committees: { All: 'الكل', Board: 'الهيئة الإدارية', Scientific: 'اللجنة العلمية', Media: 'اللجنة الإعلامية', Web: 'لجنة الويب' },
+    loading: '> عم نحمّل الفريق_',
+    empty: '> لسا ما في أعضاء_',
     close: 'سكّر',
   },
 

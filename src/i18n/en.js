@@ -133,8 +133,11 @@ export default {
 
   team: {
     title: 'DIRECTORY.LOG',
-    count: '> {count} members registered across 4 committees',
+    count: ({ count, committees }) =>
+      `> ${count} ${count === 1 ? 'member' : 'members'} registered across ${committees} ${committees === 1 ? 'committee' : 'committees'}`,
     committees: { All: 'ALL', Board: 'BOARD', Scientific: 'SCIENTIFIC', Media: 'MEDIA', Web: 'WEB' },
+    loading: '> loading directory_',
+    empty: '> no members listed yet_',
     close: 'Close',
   },
 

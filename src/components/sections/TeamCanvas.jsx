@@ -1,21 +1,49 @@
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
-import { initialsOf, team } from '@/data/team';
+import { initialsOf } from '@/data/team';
+import { useTeam } from '@/lib/useTeam';
 import { useI18n } from '@/i18n/context';
 import { AnimatePresence, motion } from 'motion/react';
 import StaticGrid from './StaticGrid';
 
-const committees = ['All', 'Board', 'Scientific', 'Media', 'Web'];
-
 const BUBBLE_SIZE = 88;
 
-function committeeColor(committee) {
-  switch (committee) {
-    case 'Board': return 'var(--color-primary)';
-    case 'Scientific': return 'var(--color-accent)';
-    case 'Media': return 'var(--color-media)';
-    case 'Web': return 'var(--color-web)';
-    default: return 'var(--color-primary)';
-  }
+const COMMITTEE_COLORS = {
+  Board: 'var(--color-primary)',
+  Scientific: 'var(--color-accent)',
+  Media: 'var(--color-media)',
+  Web: 'var(--color-web)',
+};
+/*
+ * Committees added in the sheet take these in turn: their own tokens, not the status colours,
+ * so a committee never reads as an error or a state. Past the fourth, the colours repeat
+ * at a lighter tint so neighbours still differ.
+ */
+const EXTRA_COLORS = ['var(--color-committee-5)', 'var(--color-committee-6)', 'var(--color-committee-7)', 'var(--color-committee-8)'];
+
+/* Own keys only, so a sheet committee called "constructor" or "toString" isn't read as one of the four */
+const builtInColor = (id) => (Object.hasOwn(COMMITTEE_COLORS, id) ? COMMITTEE_COLORS[id] : undefined);
+
+function committeeColor(committee, committees = []) {
+  if (builtInColor(committee)) return builtInColor(committee);
+  const extras = committees.filter((c) => !builtInColor(c.id));
+  const i = extras.findIndex((c) => c.id === committee);
+  if (i < 0) return 'var(--color-primary)';
+  const base = EXTRA_COLORS[i % EXTRA_COLORS.length];
+  const round = Math.floor(i / EXTRA_COLORS.length);
+  return round === 0 ? base : `color-mix(in oklab, ${base} ${Math.max(40, 100 - round * 30)}%, var(--color-fg))`;
+}
+
+/* Label for a committee: the sheet's own label, then the i18n string, then the id itself. */
+function useCommitteeLabel(committees) {
+  const { t, pick } = useI18n();
+  return (id) => {
+    const c = committees.find((x) => x.id === id);
+    const fromData = c && pick(c, 'name');
+    if (fromData) return fromData;
+    const key = `team.committees.${id}`;
+    const fromI18n = t(key);
+    return fromI18n === key ? id : fromI18n;
+  };
 }
 
 /* Committee colours are CSS variables, so they flip with the theme on their own; this fades one to an alpha */
@@ -25,9 +53,10 @@ function BubbleCircle({
   member,
   size,
   className,
+  committees,
 }) {
   const [imgError, setImgError] = useState(false);
-  const color = committeeColor(member.committee);
+  const color = committeeColor(member.committee, committees);
   const { pick } = useI18n();
   const name = pick(member, 'name');
   const initials = initialsOf(name);
@@ -65,7 +94,7 @@ function BubbleCircle({
   );
 }
 
-function Bubble({ member, left, top, index, onClick }) {
+function Bubble({ member, left, top, index, onClick, committees }) {
   const { pick } = useI18n();
   return (
     <motion.button
@@ -85,7 +114,7 @@ function Bubble({ member, left, top, index, onClick }) {
         animate={{ y: [0, -5, 0] }}
         transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut', delay: index * 0.15 }}
       >
-        <BubbleCircle member={member} size={BUBBLE_SIZE} />
+        <BubbleCircle member={member} size={BUBBLE_SIZE} committees={committees} />
       </motion.span>
     </motion.button>
   );
@@ -122,7 +151,12 @@ function separatePositions(positions, minDist, iterations) {
 
 export default function TeamCanvas() {
   const { t, pick } = useI18n();
-  const [activeFilter, setActiveFilter] = useState('All');
+  const { members: team, committees, status } = useTeam();
+  const committeeLabel = useCommitteeLabel(committees);
+  const [chosenFilter, setActiveFilter] = useState('All');
+  /* a filter for a committee that is no longer in the sheet falls back to All */
+  const activeFilter = chosenFilter === 'All' || committees.some((c) => c.id === chosenFilter) ? chosenFilter : 'All';
+  const filters = useMemo(() => ['All', ...committees.map((c) => c.id)], [committees]);
   const [expandedId, setExpandedId] = useState(null);
   const [containerWidth, setContainerWidth] = useState(0);
   const containerElRef = useRef(null);
@@ -149,7 +183,7 @@ export default function TeamCanvas() {
   /* Only the members the filter keeps are laid out, so the canvas shrinks to fit them. */
   const visibleMembers = useMemo(
     () => (activeFilter === 'All' ? team : team.filter((m) => m.committee === activeFilter)),
-    [activeFilter],
+    [activeFilter, team],
   );
 
   const bubblePositions = useMemo(() => {
@@ -175,7 +209,7 @@ export default function TeamCanvas() {
   const expandedMember = useMemo(() => {
     if (!expandedId) return null;
     return team.find((m) => m.id === expandedId) ?? null;
-  }, [expandedId]);
+  }, [expandedId, team]);
 
   const handleExpand = useCallback((id) => {
     lastOpenedIdRef.current = id;
@@ -230,10 +264,26 @@ export default function TeamCanvas() {
     return 40 + (rows - 1) * rowPitch + BUBBLE_SIZE + 35 + 16;
   }, [containerWidth, layout, visibleMembers]);
 
+  if (status === 'loading') {
+    return (
+      <p role="status" className="font-mono text-[14px] text-muted py-16 text-center animate-pulse">
+        {t('team.loading')}
+      </p>
+    );
+  }
+
+  if (team.length === 0) {
+    return (
+      <p role="status" className="font-mono text-[14px] text-muted py-16 text-center">
+        {t('team.empty')}
+      </p>
+    );
+  }
+
   return (
     <div>
       <div role="group" aria-label={t('team.title')} className="mb-6 flex flex-wrap gap-2">
-        {committees.map((c) => (
+        {filters.map((c) => (
           <button
             key={c}
             type="button"
@@ -241,7 +291,7 @@ export default function TeamCanvas() {
             onClick={() => handleFilterChange(c)}
             className={`pill ${activeFilter === c ? 'pill-active' : ''}`}
           >
-            {t(`team.committees.${c}`)}
+            {c === 'All' ? t('team.committees.All') : committeeLabel(c)}
           </button>
         ))}
       </div>
@@ -270,6 +320,7 @@ export default function TeamCanvas() {
                   top={pos.top}
                   index={vi}
                   onClick={() => handleExpand(member.id)}
+                  committees={committees}
                 />
               )}
             </AnimatePresence>
@@ -298,7 +349,7 @@ export default function TeamCanvas() {
             >
               <div className="flex justify-between items-start mb-4">
                 <span className="font-mono text-[11px] text-accent">
-                  {t(`team.committees.${expandedMember.committee}`)} &mdash; {pick(expandedMember, 'role')}
+                  {committeeLabel(expandedMember.committee)} &mdash; {pick(expandedMember, 'role')}
                 </span>
                 <button
                   ref={closeButtonRef}
@@ -312,7 +363,7 @@ export default function TeamCanvas() {
               </div>
 
               <div className="flex items-center gap-4 mb-4">
-                <BubbleCircle member={expandedMember} size={64} />
+                <BubbleCircle member={expandedMember} size={64} committees={committees} />
                 <div>
                   <h3 id="team-modal-title" className="font-display text-[22px] text-primary tracking-wider">
                     {pick(expandedMember, 'name')}
@@ -323,11 +374,11 @@ export default function TeamCanvas() {
                   <span
                     className="inline-block font-mono text-[10px] mt-1 px-2 py-0.5 border"
                     style={{
-                      color: committeeColor(expandedMember.committee),
-                      borderColor: fade(committeeColor(expandedMember.committee), 25),
+                      color: committeeColor(expandedMember.committee, committees),
+                      borderColor: fade(committeeColor(expandedMember.committee, committees), 25),
                     }}
                   >
-                    {t(`team.committees.${expandedMember.committee}`)}
+                    {committeeLabel(expandedMember.committee)}
                   </span>
                 </div>
               </div>
