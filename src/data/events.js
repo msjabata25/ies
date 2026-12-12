@@ -142,6 +142,6 @@ export function prepareEvents(list) {
 }
 
 /** The event types the Events page filters by; Sanity's schema offers the same list. */
-export const EVENT_TYPES = ['Workshop', 'Hackathon', 'Seminar', 'Expo'];
+export const EVENT_TYPES = ['Workshop', 'Seminar', 'Hackathon', 'Expo'];
 
 export const bundledEvents = eventList;

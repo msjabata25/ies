@@ -1,4 +1,6 @@
 import { bundledEvents, prepareEvents } from '@/data/events';
+
+export { EVENT_TYPES } from '@/data/events';
 import { createLiveContent } from './liveContent';
 import { fetchEvents, sanityConfigured } from './sanity';
 

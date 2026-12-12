@@ -37,8 +37,9 @@ src/
   lib/teamSheet.js      reads the team (members and committees) from the Google Sheet
   lib/useTeam.js        hook every team component uses (sheet, cache, fallback)
   lib/sanity.js         reads events and home stats from Sanity
-  lib/useEvents.js      hooks for events and stats (Sanity, cache, fallback),
-  lib/useStats.js         built on lib/liveContent.js
+  lib/useEvents.js      hook for events (Sanity, cache, fallback)
+  lib/useStats.js       hook for home stats (Sanity, cache, fallback)
+  lib/liveContent.js    shared cache-and-fallback logic behind both hooks
 studio/                 Sanity Studio, the editing app for events and stats
 ```
 

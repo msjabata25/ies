@@ -3,17 +3,11 @@ import { HoverEffect } from '@/components/ui/card-hover-effect';
 import { useEvents } from '@/lib/useEvents';
 import { useI18n } from '@/i18n/context';
 
-/* Local date as 'YYYY-MM-DD', comparable with event dates as plain strings. */
-function today() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
 /* The two most relevant events: soonest upcoming first, topped up with the latest past ones. */
 function pickPreview(events, t, pick) {
-  const now = today();
-  const upcoming = events.filter((e) => e.date >= now).sort((a, b) => a.date.localeCompare(b.date));
-  const past = events.filter((e) => e.date < now).sort((a, b) => b.date.localeCompare(a.date));
+  // status comes from the dates (see src/data/events.js), so a multi-day event still running isn't past
+  const upcoming = events.filter((e) => e.status !== 'Past').sort((a, b) => a.date.localeCompare(b.date));
+  const past = events.filter((e) => e.status === 'Past').sort((a, b) => b.date.localeCompare(a.date));
   return [...upcoming.map((e) => ({ ...e, when: t('eventsPreview.next') })), ...past.map((e) => ({ ...e, when: t('eventsPreview.logged') }))]
     .slice(0, 2)
     .map((e) => ({

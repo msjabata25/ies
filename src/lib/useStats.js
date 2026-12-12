@@ -1,4 +1,6 @@
 import { bundledStats } from '@/data/stats';
+
+export { STAT_KEYS } from '@/data/stats';
 import { createLiveContent } from './liveContent';
 import { fetchStats, sanityConfigured } from './sanity';
 

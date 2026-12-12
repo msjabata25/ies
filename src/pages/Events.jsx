@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
-import { useEvents } from '@/lib/useEvents';
+import { EVENT_TYPES, useEvents } from '@/lib/useEvents';
 import ParticleText from '@/components/sections/ParticleText';
 import { CardSpotlight } from '@/components/ui/card-spotlight';
 import { useI18n } from '@/i18n/context';
@@ -14,7 +14,7 @@ function getStatusColor(status) {
 }
 
 const STATUS_FILTERS = ['All', 'Upcoming', 'Active', 'Past'];
-const TYPE_FILTERS = ['All', 'Workshop', 'Seminar', 'Hackathon', 'Expo'];
+const TYPE_FILTERS = ['All', ...EVENT_TYPES];
 
 function EventCard({ event, number }) {
   const { t, pick } = useI18n();

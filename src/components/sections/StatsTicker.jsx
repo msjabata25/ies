@@ -1,8 +1,7 @@
 import { Marquee } from '@/components/ui/marquee';
 import { NumberTicker } from '@/components/ui/number-ticker';
 import { useI18n } from '@/i18n/context';
-import { STAT_KEYS } from '@/data/stats';
-import { useStats } from '@/lib/useStats';
+import { STAT_KEYS, useStats } from '@/lib/useStats';
 
 export default function StatsTicker() {
   const { t, dir } = useI18n();

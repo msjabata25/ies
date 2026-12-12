@@ -13,7 +13,7 @@ The team page is not here: it still comes from the team Google Sheet.
 2. In the project's **API → CORS origins**, add the site's address (for example
    `https://your-site.netlify.app`) and `http://localhost:5173` for local work.
    Leave "Allow credentials" off.
-3. Deploy the Studio:
+3. Deploy the Studio (needs Node.js 22.21 or newer):
 
    ```bash
    cd studio

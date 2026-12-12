@@ -28,8 +28,8 @@ const DATASET = (import.meta.env.VITE_SANITY_DATASET ?? '').trim() || 'productio
 const API_VERSION = 'v2025-02-19';
 const FETCH_TIMEOUT_MS = 10000;
 
-/* Project ids and dataset names are short lowercase slugs; anything else is a typo, not a host to call. */
-export const sanityConfigured = /^[a-z0-9]+$/.test(PROJECT_ID) && /^[a-z0-9_-]+$/.test(DATASET);
+/* Project ids and dataset names are short lowercase slugs (letters, digits, hyphens); anything else is a typo, not a host to call. */
+export const sanityConfigured = /^[a-z0-9-]+$/.test(PROJECT_ID) && /^[a-z0-9_-]+$/.test(DATASET);
 
 if (PROJECT_ID && !sanityConfigured) {
   console.warn('[sanity] VITE_SANITY_PROJECT_ID or VITE_SANITY_DATASET looks wrong; using built-in content');
@@ -102,5 +102,5 @@ export async function fetchEvents() {
 }
 
 export async function fetchStats() {
-  return statsFromDoc(await query('*[_type == "homeStats"][0]'));
+  return statsFromDoc(await query('*[_id == "homeStats"][0]'));
 }

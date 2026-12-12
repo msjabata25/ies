@@ -47,7 +47,7 @@ export const event = defineType({
       title: 'Type',
       type: 'string',
       options: {
-        list: ['Workshop', 'Hackathon', 'Seminar', 'Expo'],
+        list: ['Workshop', 'Seminar', 'Hackathon', 'Expo'],
         layout: 'radio',
         direction: 'horizontal',
       },
