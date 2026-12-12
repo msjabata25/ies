@@ -39,7 +39,7 @@ The team page is not here: it still comes from the team Google Sheet.
 
    ```bash
    node scripts/seed.mjs
-   npx sanity dataset import seed.ndjson production
+   npx sanity dataset import seed.ndjson --dataset production
    ```
 
 5. In Netlify, add the environment variable `VITE_SANITY_PROJECT_ID` with the

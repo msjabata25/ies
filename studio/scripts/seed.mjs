@@ -3,7 +3,7 @@
  * documents, so a new Sanity project starts with the same content as the site:
  *
  *   node scripts/seed.mjs
- *   npx sanity dataset import seed.ndjson production
+ *   npx sanity dataset import seed.ndjson --dataset production
  *
  * It writes the file itself (UTF-8) because Windows PowerShell's `>` would
  * save it as UTF-16, which the import can't read.
