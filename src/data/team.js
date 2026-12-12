@@ -1,10 +1,15 @@
 /**
+ * Built-in team list. When the members Google Sheet is connected (see
+ * src/lib/teamSheet.js), the site reads the sheet in the browser instead and
+ * only falls back to this list if the sheet can't be loaded and nothing was
+ * cached from an earlier visit. These 28 are generated placeholders.
+ *
  * Each team member looks like:
  * {
  *   id: string,
  *   name: string,
  *   role: string,
- *   committee: 'Board' | 'Scientific' | 'Media' | 'Web',
+ *   committee: string,                             // a committee id from `committees` below
  *   bio: string,
  *   photo?: string,                                // optional, e.g. '/team/ahmad.jpg'
  *   socials?: { instagram?: string, linkedin?: string },
@@ -30,8 +35,23 @@ export function initialsOf(name) {
     .slice(0, 2);
 }
 
-// 28 members with deterministic scatter positions
-const scatterPositions = [
+/**
+ * The committees shown as filters on the team page, in order. Each looks like:
+ * { id: string, name?: string, ar?: { name?: string } }
+ * id matches a member's `committee`. Without a name, the label comes from
+ * `team.committees.<id>` in the i18n files, then the id itself.
+ * When the Google Sheet is connected (src/lib/teamSheet.js), its Committees tab
+ * replaces this list.
+ */
+export const committees = [
+  { id: 'Board' },
+  { id: 'Scientific' },
+  { id: 'Media' },
+  { id: 'Web' },
+];
+
+// Deterministic bubble offsets; members past the end of the list reuse them in turn
+export const scatterPositions = [
   { rotate: -2, tx: 0, ty: 0 },
   { rotate: 3, tx: 20, ty: -15 },
   { rotate: -4, tx: -15, ty: 25 },

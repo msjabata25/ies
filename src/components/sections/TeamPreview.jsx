@@ -1,14 +1,18 @@
 import Button from '@/components/ui/Button';
 import { AnimatedTooltip } from '@/components/ui/animated-tooltip';
-import { initialsOf, team } from '@/data/team';
+import { initialsOf } from '@/data/team';
 import { useI18n } from '@/i18n/context';
+import { useTeam } from '@/lib/useTeam';
 
 /* Board members lead the preview; fill up to six with the rest of the team. */
-const leaders = [...team.filter((m) => m.committee === 'Board'), ...team.filter((m) => m.committee !== 'Board')].slice(0, 6);
+function leadersOf(team) {
+  return [...team.filter((m) => m.committee === 'Board'), ...team.filter((m) => m.committee !== 'Board')].slice(0, 6);
+}
 
 export default function TeamPreview() {
   const { t, pick } = useI18n();
-  const items = leaders.map((m) => ({
+  const { members } = useTeam();
+  const items = leadersOf(members).map((m) => ({
     id: m.id,
     name: pick(m, 'name'),
     designation: pick(m, 'role'),
@@ -26,7 +30,8 @@ export default function TeamPreview() {
         <div className="h-px bg-accent/30 flex-grow ms-4"></div>
       </div>
 
-      <div className="flex justify-center mb-12">
+      {/* min height keeps the button from jumping while the team loads */}
+      <div className="flex justify-center mb-12 min-h-14">
         <AnimatedTooltip items={items} />
       </div>
 

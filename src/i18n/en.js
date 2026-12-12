@@ -133,8 +133,10 @@ export default {
 
   team: {
     title: 'DIRECTORY.LOG',
-    count: '> {count} members registered across 4 committees',
+    count: '> {count} members registered across {committees} committees',
     committees: { All: 'ALL', Board: 'BOARD', Scientific: 'SCIENTIFIC', Media: 'MEDIA', Web: 'WEB' },
+    loading: '> loading directory_',
+    empty: '> no members listed yet_',
     close: 'Close',
   },
 
