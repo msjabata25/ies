@@ -54,10 +54,40 @@ async function query(groq) {
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Only Sanity's own image CDN, sized for the cards. */
-function imageUrl(value) {
-  if (typeof value !== 'string' || !value.startsWith('https://cdn.sanity.io/')) return undefined;
-  return `${value}?w=800&auto=format`;
+const unit = (n) => Number.isFinite(n) && n >= 0 && n <= 1;
+
+/**
+ * Only Sanity's own image CDN, cut to the cards' 16:9 shape. Honors the crop
+ * and focal point editors set in the Studio, when the image has them.
+ */
+function imageUrl(image) {
+  const url = image?.url;
+  if (typeof url !== 'string' || !url.startsWith('https://cdn.sanity.io/')) return undefined;
+  const params = new URLSearchParams({ w: '800', h: '450', fit: 'crop', auto: 'format' });
+  const W = image.dimensions?.width;
+  const H = image.dimensions?.height;
+  if (Number.isFinite(W) && Number.isFinite(H) && W > 0 && H > 0) {
+    const c = image.crop ?? {};
+    const [l, t, r, b] = [c.left, c.top, c.right, c.bottom].map((v) => (unit(v) ? v : 0));
+    let rect = { x: 0, y: 0, w: W, h: H };
+    if (l + r < 1 && t + b < 1 && (l || t || r || b)) {
+      rect = {
+        x: Math.round(l * W),
+        y: Math.round(t * H),
+        w: Math.round((1 - l - r) * W),
+        h: Math.round((1 - t - b) * H),
+      };
+      params.set('rect', `${rect.x},${rect.y},${rect.w},${rect.h}`);
+    }
+    const hs = image.hotspot;
+    if (hs && unit(hs.x) && unit(hs.y) && rect.w > 0 && rect.h > 0) {
+      const clamp = (v) => Math.min(1, Math.max(0, v)).toFixed(3);
+      params.set('crop', 'focalpoint');
+      params.set('fp-x', clamp((hs.x * W - rect.x) / rect.w));
+      params.set('fp-y', clamp((hs.y * H - rect.y) / rect.h));
+    }
+  }
+  return `${url}?${params.toString().replace(/%2C/g, ',')}`;
 }
 
 function text(value) {
@@ -80,7 +110,7 @@ export function eventsFromDocs(docs) {
       endDate: DATE.test(d.endDate ?? '') && d.endDate >= d.date ? d.endDate : undefined,
       type: d.type,
       description: text(d.description),
-      imageUrl: imageUrl(d.imageUrl),
+      imageUrl: imageUrl(d.image),
       ar: arabic({ title: text(d.titleAr), description: text(d.descriptionAr) }),
     }));
 }
@@ -97,7 +127,7 @@ export function statsFromDoc(doc) {
 
 export async function fetchEvents() {
   return eventsFromDocs(
-    await query('*[_type == "event"]{_id, title, titleAr, date, endDate, type, description, descriptionAr, "imageUrl": image.asset->url}')
+    await query('*[_type == "event"]{_id, title, titleAr, date, endDate, type, description, descriptionAr, "image": image{crop, hotspot, "url": asset->url, "dimensions": asset->metadata.dimensions}}')
   );
 }
 

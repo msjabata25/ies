@@ -43,6 +43,9 @@ export const HoverEffect = ({
             )}
           </AnimatePresence>
           <Card>
+            {item.image && (
+              <img src={item.image} alt="" loading="lazy" decoding="async" className="w-full aspect-video object-cover rounded-sm" />
+            )}
             <CardTitle>{item.title}</CardTitle>
             <CardDescription>{item.description}</CardDescription>
           </Card>
