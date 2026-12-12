@@ -15,22 +15,31 @@ The team page is not here: it still comes from the team Google Sheet.
    Leave "Allow credentials" off.
 3. Deploy the Studio (needs Node.js 22.21 or newer):
 
+   First set the project id for this terminal window:
+
+   ```bash
+   export SANITY_STUDIO_PROJECT_ID=<project id>      # macOS / Linux
+   $env:SANITY_STUDIO_PROJECT_ID = "<project id>"    # Windows PowerShell
+   ```
+
+   Then:
+
    ```bash
    cd studio
    npm install
-   SANITY_STUDIO_PROJECT_ID=<project id> npx sanity login
-   SANITY_STUDIO_PROJECT_ID=<project id> npm run deploy
+   npx sanity login
+   npm run deploy
    ```
 
    Pick a hostname when asked; editors then use `https://<hostname>.sanity.studio`.
-   You can put `SANITY_STUDIO_PROJECT_ID=<project id>` in `studio/.env` instead
-   of typing it each time (it isn't committed).
+   On Windows, if PowerShell says running scripts is disabled, use `npm.cmd` and
+   `npx.cmd`, or run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
 4. Copy the site's current events and stats into Sanity, so nothing disappears
    when the site switches over:
 
    ```bash
-   node scripts/seed.mjs > seed.ndjson
-   SANITY_STUDIO_PROJECT_ID=<project id> npx sanity dataset import seed.ndjson production
+   node scripts/seed.mjs
+   npx sanity dataset import seed.ndjson production
    ```
 
 5. In Netlify, add the environment variable `VITE_SANITY_PROJECT_ID` with the
