@@ -20,9 +20,12 @@ const COMMITTEE_COLORS = {
  */
 const EXTRA_COLORS = ['var(--color-committee-5)', 'var(--color-committee-6)', 'var(--color-committee-7)', 'var(--color-committee-8)'];
 
+/* Own keys only, so a sheet committee called "constructor" or "toString" isn't read as one of the four */
+const builtInColor = (id) => (Object.hasOwn(COMMITTEE_COLORS, id) ? COMMITTEE_COLORS[id] : undefined);
+
 function committeeColor(committee, committees = []) {
-  if (COMMITTEE_COLORS[committee]) return COMMITTEE_COLORS[committee];
-  const extras = committees.filter((c) => !COMMITTEE_COLORS[c.id]);
+  if (builtInColor(committee)) return builtInColor(committee);
+  const extras = committees.filter((c) => !builtInColor(c.id));
   const i = extras.findIndex((c) => c.id === committee);
   if (i < 0) return 'var(--color-primary)';
   const base = EXTRA_COLORS[i % EXTRA_COLORS.length];

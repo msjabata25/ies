@@ -94,6 +94,8 @@ function arabic(fields) {
 }
 
 export function membersFromRecords({ headers, records }) {
+  /* A tab cleared down to nothing, headers included, means no members, not a broken sheet */
+  if (!headers.length) return [];
   if (!headers.includes('name') || !headers.includes('committee')) {
     throw new Error('Members tab needs "Name" and "Committee" columns');
   }
@@ -108,7 +110,7 @@ export function membersFromRecords({ headers, records }) {
         role: r.role ?? '',
         committee: r.committee,
         bio: r.bio ?? '',
-        photo: photoUrl(r.photolink ?? r.photo),
+        photo: photoUrl(r.photolink || r.photo),
         socials: instagram || linkedin ? { instagram, linkedin } : undefined,
         scatter: scatterPositions[i % scatterPositions.length],
         ar: arabic({ name: r.namearabic, role: r.rolearabic, bio: r.bioarabic }),
