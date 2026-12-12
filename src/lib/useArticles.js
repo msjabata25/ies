@@ -26,15 +26,12 @@ export function useArticles() {
   return { articles: data, status, failed: sanityConfigured && source === 'bundled' };
 }
 
-/* Articles already opened during this visit, by slug (null = no such published article) */
+/* Articles already opened during this visit, by slug. A "not found" isn't kept, so it's asked again next time. */
 const opened = new Map();
 
 function stateFor(slug) {
   if (!sanityConfigured) return { status: 'missing', article: null };
-  if (opened.has(slug)) {
-    const article = opened.get(slug);
-    return article ? { status: 'ready', article } : { status: 'missing', article: null };
-  }
+  if (opened.has(slug)) return { status: 'ready', article: opened.get(slug) };
   return { status: 'loading', article: null };
 }
 
@@ -54,8 +51,8 @@ export function useArticle(slug) {
     let alive = true;
     fetchArticle(slug).then(
       (article) => {
-        opened.set(slug, article);
-        if (alive) setState(stateFor(slug));
+        if (article) opened.set(slug, article);
+        if (alive) setState(article ? { status: 'ready', article } : { status: 'missing', article: null });
       },
       (err) => {
         console.warn('[articles] article not loaded:', err.message);
