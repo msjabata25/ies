@@ -5,13 +5,14 @@
  * The sheet has a Members tab and a Committees tab (plus a "How to edit" tab
  * for editors). Each tab is published to the web as CSV
  * (File → Share → Publish to web → pick the tab → Comma-separated values),
- * and the two links go in these environment variables, in .env.local or in
- * Netlify's environment variables:
+ * and the two links are set below as defaults. They are public read-only
+ * links, so they can live in the code; no Netlify setting is needed.
+ * To point a build at another sheet, set these environment variables (in
+ * .env.local or Netlify's environment variables); an empty value turns the
+ * sheet off and the site uses src/data/team.js:
  *
  *   VITE_TEAM_MEMBERS_CSV     the Members tab's CSV link
  *   VITE_TEAM_COMMITTEES_CSV  the Committees tab's CSV link (optional)
- *
- * Without VITE_TEAM_MEMBERS_CSV the site keeps using src/data/team.js as before.
  *
  * Members tab headers (matched loosely: case, spaces and brackets are ignored):
  *   Name*, Name (Arabic), Role, Role (Arabic), Committee*, Bio, Bio (Arabic),
@@ -29,8 +30,13 @@
 import { parseCsv, rowsToRecords } from './csv';
 import { scatterPositions } from '@/data/team';
 
-const MEMBERS_CSV = import.meta.env.VITE_TEAM_MEMBERS_CSV;
-const COMMITTEES_CSV = import.meta.env.VITE_TEAM_COMMITTEES_CSV;
+/* "IES JUST website members" sheet, Members (gid 0) and Committees (gid 1) tabs, published as CSV */
+const SHEET_PUB = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQVZLe0VAm_FFukqAjFNWQcXiwTbC0MA1_RoBdj_zuhejJLKrFF3PWgiDK1GGaMFYoipCXbJ_69ZqQd/pub';
+const DEFAULT_MEMBERS_CSV = `${SHEET_PUB}?gid=0&single=true&output=csv`;
+const DEFAULT_COMMITTEES_CSV = `${SHEET_PUB}?gid=1&single=true&output=csv`;
+
+const MEMBERS_CSV = import.meta.env.VITE_TEAM_MEMBERS_CSV ?? DEFAULT_MEMBERS_CSV;
+const COMMITTEES_CSV = import.meta.env.VITE_TEAM_COMMITTEES_CSV ?? DEFAULT_COMMITTEES_CSV;
 const FETCH_TIMEOUT_MS = 10000;
 
 /** True when the site should read the team from the sheet. */

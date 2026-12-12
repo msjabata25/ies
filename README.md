@@ -44,17 +44,14 @@ The team page reads members and committees from a Google Sheet in the browser, s
 changes there show up within a few minutes without a deploy. The sheet's
 "How to edit" tab explains it for editors.
 
-To connect it, publish the Members and Committees tabs to the web as CSV
-(File → Share → Publish to web) and set these environment variables in Netlify
-(or `.env.local` for development), then redeploy once:
+The sheet's Members and Committees tabs are published to the web as CSV, and
+their links are set in `src/lib/teamSheet.js`. To point a build at another
+sheet, set `VITE_TEAM_MEMBERS_CSV` and `VITE_TEAM_COMMITTEES_CSV` (in Netlify or
+`.env.local`); set `VITE_TEAM_MEMBERS_CSV` to an empty value to turn the sheet
+off and use `src/data/team.js`.
 
-```
-VITE_TEAM_MEMBERS_CSV=<Members tab CSV link>
-VITE_TEAM_COMMITTEES_CSV=<Committees tab CSV link>
-```
-
-Without them the site uses `src/data/team.js`. If the sheet can't be loaded, the
-site shows the last copy the visitor's browser saw, or else `src/data/team.js`.
+If the sheet can't be loaded, the site shows the last copy the visitor's browser
+saw, or else `src/data/team.js`.
 
 ## Adding a page
 
