@@ -24,12 +24,31 @@ export function detectLanguage() {
   return (navigator.languages ?? [navigator.language]).some((l) => l?.toLowerCase().startsWith('ar')) ? 'ar' : 'en';
 }
 
-const ROUTE_TITLE_KEYS = { '/about': 'about', '/events': 'events', '/team': 'team', '/apply': 'apply' };
+const ROUTE_TITLE_KEYS = {
+  '/about': 'about',
+  '/events': 'events',
+  '/publications': 'publications',
+  '/team': 'team',
+  '/apply': 'apply',
+};
+
+const normalizePath = (pathname) => (pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname);
+
+/* A title a page set for itself (an article's own title), used while that page is open */
+let pageTitle = null;
+
+/** Lets a page with its own title (one article) override the route's title; pass null to clear it. */
+export function setPageTitle(pathname, title) {
+  pageTitle = title ? { path: normalizePath(pathname), title } : null;
+}
 
 /* <title> for a pathname: the chapter name on home, "Page — IES JUST" elsewhere, a 404 title for unknown routes. */
 export function titleFor(lang, pathname) {
-  const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
-  const key = path === '/' ? 'title' : `titles.${ROUTE_TITLE_KEYS[path] ?? 'notFound'}`;
+  const path = normalizePath(pathname);
+  if (pageTitle?.path === path) return pageTitle.title;
+  /* An article's page shows the section title until the article has loaded */
+  const route = path.startsWith('/publications/') ? '/publications' : path;
+  const key = path === '/' ? 'title' : `titles.${ROUTE_TITLE_KEYS[route] ?? 'notFound'}`;
   return lookup(LANGS[lang], `meta.${key}`) ?? lookup(en, `meta.${key}`);
 }
 

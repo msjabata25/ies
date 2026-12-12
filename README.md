@@ -21,7 +21,7 @@ index.html              page title, meta description, Google Fonts
 public/                 static files served as-is (logo, favicon, 3D model, team photos)
 src/
   main.jsx              entry point
-  App.jsx               routes: /, /about, /events, /team
+  App.jsx               routes: /, /about, /events, /publications, /team
   index.css             Tailwind + global styles and theme colors/fonts
   pages/                one component per route
   components/
@@ -32,15 +32,17 @@ src/
     events.js           built-in event list (used when Sanity isn't connected)
     stats.js            built-in home-page stats (same)
     team.js             built-in team list (fallback when the team sheet isn't connected)
+    articles.js         the shape of research & articles (they only come from Sanity)
   lib/utils.js          cn() helper for merging Tailwind classes
   lib/csv.js            small CSV parser for the Google Sheet tabs
   lib/teamSheet.js      reads the team (members and committees) from the Google Sheet
   lib/useTeam.js        hook every team component uses (sheet, cache, fallback)
-  lib/sanity.js         reads events and home stats from Sanity
+  lib/sanity.js         reads events, research & articles and home stats from Sanity
   lib/useEvents.js      hook for events (Sanity, cache, fallback)
   lib/useStats.js       hook for home stats (Sanity, cache, fallback)
+  lib/useArticles.js    hooks for the publications list and one article
   lib/liveContent.js    shared cache-and-fallback logic behind both hooks
-studio/                 Sanity Studio, the editing app for events and stats
+studio/                 Sanity Studio, the editing app for events, articles and stats
 ```
 
 Imports can use `@/` as a shortcut for `src/` (e.g. `import { cn } from '@/lib/utils'`).
@@ -60,16 +62,17 @@ off and use `src/data/team.js`.
 If the sheet can't be loaded, the site shows the last copy the visitor's browser
 saw, or else `src/data/team.js`.
 
-## Updating events and home stats
+## Updating events, research & articles, and home stats
 
-When a Sanity project is connected, chapter members edit events and the home
-page stats in Sanity Studio, and published changes show up on the site within a
+When a Sanity project is connected, chapter members edit events, research &
+articles (the /publications pages) and the home page stats in Sanity Studio, and published changes show up on the site within a
 minute or so without a deploy. `studio/README.md` has the one-time setup and a
 short guide for editors.
 
 The connection is the `VITE_SANITY_PROJECT_ID` environment variable (plus
 `VITE_SANITY_DATASET` if the dataset isn't `production`). Without it the site
-uses `src/data/events.js` and `src/data/stats.js`, so edit those files instead.
+uses `src/data/events.js` and `src/data/stats.js`, so edit those files instead,
+and /publications says nothing is published yet.
 If Sanity can't be loaded, the site shows the last copy the visitor's browser
 saw, or else those files.
 
